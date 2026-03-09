@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reasoning Quiz — MP Police SI/ASI</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;--gold2:#A07830;--gold3:#F5E6A3;
+  --bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;
+  --text:#f5f0e8;--text2:#c8bfa8;--text3:#8a7d6a;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,10,0.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(201,168,76,0.2);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;transition:border-color 0.3s}
+.nav-brand{font-size:16px;font-weight:700;color:var(--gold)}
+.nav-brand span{color:var(--text2);font-weight:400;font-size:13px;margin-left:8px}
+.nav-stats{display:flex;gap:8px;font-size:12px}
+.ns{background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);padding:4px 10px;border-radius:20px;color:var(--text2)}
+.ns b{color:var(--gold)}
+
+/* HERO */
+.hero{padding:90px 24px 50px;text-align:center;position:relative}
+.hero-badge{display:inline-block;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);padding:6px 18px;border-radius:20px;font-size:12px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px}
+.hero h1{font-size:clamp(28px,5vw,48px);font-weight:800;margin-bottom:14px;background:linear-gradient(135deg,#F5E6A3,#C9A84C,#A07830);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--text2);font-size:15px;max-width:500px;margin:0 auto 28px;line-height:1.7}
+.hero-stats{display:flex;justify-content:center;background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.15);border-radius:12px;padding:16px 24px;max-width:380px;margin:0 auto}
+.stat{text-align:center;padding:0 20px;border-right:1px solid rgba(201,168,76,0.1)}
+.stat:last-child{border-right:none}
+.sn{font-size:26px;font-weight:800;color:var(--gold);display:block}
+.sl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+
+/* TOPICS */
+.topics-section{padding:20px 24px 60px;max-width:1100px;margin:0 auto}
+.section-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:18px}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.topic-card{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.25s;-webkit-tap-highlight-color:rgba(201,168,76,0.2);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.topic-card:hover{border-color:rgba(201,168,76,0.4);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.4)}
+.topic-card:active{transform:scale(0.97)}
+.topic-card.featured{border-color:rgba(201,168,76,0.3);background:linear-gradient(135deg,rgba(201,168,76,0.07),var(--bg3))}
+.tc-icon{font-size:26px;margin-bottom:10px;display:block;transition:transform 0.3s}
+.topic-card:hover .tc-icon{transform:scale(1.15)}
+.tc-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.tc-count{font-size:12px;color:var(--text3)}
+.tc-bar{height:2px;background:rgba(255,255,255,0.05);border-radius:2px;margin-top:12px}
+.tc-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:2px}
+
+/* BOOKMARKS */
+.bk-sec{display:none;max-width:800px;margin:0 auto;padding:0 24px 60px}
+.bk-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bk-title{font-size:15px;font-weight:700;color:var(--gold)}
+.btn-clr{background:none;border:1px solid rgba(229,57,53,0.3);color:#ef5350;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;touch-action:manipulation}
+.bk-card{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;margin-bottom:10px}
+.bq{font-size:13px;color:var(--text);margin-bottom:6px;line-height:1.5}
+.ba{font-size:12px;color:#4caf50;margin-bottom:5px}
+.be{font-size:12px;color:var(--text3);line-height:1.5}
+
+/* FOOTER */
+footer{text-align:center;padding:36px 24px;border-top:1px solid rgba(255,255,255,0.05);color:var(--text3);font-size:12px;line-height:1.8}
+footer span{color:var(--gold)}
+
+/* QUIZ OVERLAY */
+.quiz-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.92);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.quiz-modal{background:var(--bg2);border:1px solid rgba(201,168,76,0.2);border-radius:16px;width:100%;max-width:600px;padding:26px;animation:modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.quiz-topic-name{font-size:12px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.timer-box{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:5px 12px;border-radius:20px;font-size:13px;transition:all 0.3s}
+.timer-box.danger{background:rgba(229,57,53,0.15);border-color:rgba(229,57,53,0.4);animation:tpulse 0.5s infinite alternate}
+#tnum{font-weight:700;min-width:18px;text-align:center}
+.timer-box.danger #tnum{color:#e53935}
+.quit-btn{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px 8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.quit-btn:hover{color:#e53935}
+
+/* PROGRESS */
+.prog{height:3px;background:rgba(255,255,255,0.05);border-radius:3px;margin-bottom:6px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:3px;transition:width 0.4s ease;position:relative}
+.prog-text{font-size:11px;color:var(--text3);text-align:right;margin-bottom:16px}
+
+/* SCORE ROW */
+.score-row{display:flex;gap:8px;margin-bottom:18px}
+.score-row b{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:13px}
+.sr{background:rgba(39,174,96,0.1);border:1px solid rgba(39,174,96,0.2);color:#4caf50}
+.sw{background:rgba(229,57,53,0.1);border:1px solid rgba(229,57,53,0.2);color:#ef5350}
+.ss{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--text3)}
+
+/* QUESTION */
+.q-num{font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.q-text{font-size:15px;line-height:1.7;color:var(--text);margin-bottom:18px;padding:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-left:3px solid rgba(201,168,76,0.4);border-radius:8px}
+
+/* OPTIONS */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.opt{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);color:var(--text);padding:12px 14px;border-radius:10px;cursor:pointer;font-size:13px;text-align:left;transition:all 0.2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;width:100%}
+.opt:hover:not(:disabled){background:rgba(201,168,76,0.08);border-color:rgba(201,168,76,0.3)}
+.opt:active:not(:disabled){transform:scale(0.97)}
+.opt.correct{background:rgba(39,174,96,0.15);border-color:rgba(39,174,96,0.5);color:#4caf50;box-shadow:0 0 14px rgba(39,174,96,0.2)}
+.opt.wrong{background:rgba(229,57,53,0.15);border-color:rgba(229,57,53,0.5);color:#ef5350;box-shadow:0 0 14px rgba(229,57,53,0.2)}
+.opt:disabled{cursor:not-allowed;opacity:0.75}
+
+/* HINT & EXPLANATION */
+.hint-box{display:none;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:8px;padding:11px 14px;font-size:13px;color:#F5E6A3;margin-bottom:10px}
+.exp-box{display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-left:3px solid var(--gold2);border-radius:8px;padding:13px 15px;font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px}
+.exp-lbl{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600}
+
+/* ACTION BUTTONS */
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-h,.btn-b,.btn-s{flex:1;min-width:70px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:var(--text2);font-size:12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.btn-h:hover{border-color:rgba(201,168,76,0.3);color:var(--gold)}
+.btn-b:hover{border-color:rgba(201,168,76,0.3);color:var(--gold)}
+.btn-s:hover{border-color:rgba(229,57,53,0.3);color:#ef5350}
+.btn-next{display:none;width:100%;padding:13px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0a0a0a;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;margin-top:8px;transition:opacity 0.2s}
+.btn-next:hover{opacity:0.88}
+
+/* RESULT OVERLAY */
+.result-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.95);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.result-modal{background:var(--bg2);border:1px solid rgba(201,168,76,0.25);border-radius:20px;width:100%;max-width:480px;padding:34px 26px;text-align:center;animation:modalIn 0.45s cubic-bezier(0.34,1.56,0.64,1)}
+.r-emoji{font-size:52px;margin-bottom:10px;display:block;animation:bounce 0.8s ease}
+.r-title{font-size:20px;font-weight:800;color:var(--gold);margin-bottom:6px}
+.r-score{font-size:60px;font-weight:900;background:linear-gradient(135deg,#F5E6A3,#C9A84C);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin:14px 0;display:block;animation:scoreAnim 0.8s ease}
+.r-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.rs{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px 6px}
+.rsn{font-size:20px;font-weight:800;color:var(--gold)}
+.rsl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+.r-msg{font-size:13px;color:var(--text2);line-height:1.6;margin:14px 0 22px;padding:12px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:10px}
+.r-btns{display:flex;gap:10px}
+.btn-gold{flex:1;padding:13px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0a0a0a;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn-outline{flex:1;padding:13px;background:transparent;color:var(--text2);border:1px solid rgba(255,255,255,0.12);border-radius:10px;font-size:14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn-outline:hover{border-color:rgba(201,168,76,0.3);color:var(--gold)}
+
+/* ANIMATIONS */
+@keyframes modalIn{from{opacity:0;transform:scale(0.87) translateY(24px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes tpulse{from{box-shadow:0 0 0 rgba(229,57,53,0)}to{box-shadow:0 0 10px rgba(229,57,53,0.4)}}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes scoreAnim{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1)}}
+@keyframes shine{to{left:100%}}
+
+/* MOBILE */
+@media(max-width:600px){
+  .opts{grid-template-columns:1fr}
+  .actions{display:grid;grid-template-columns:1fr 1fr 1fr}
+  .btn-next{grid-column:1/-1}
+  .r-stats{grid-template-columns:repeat(2,1fr)}
+  .nav-stats{gap:4px;font-size:11px}
+  .hero-stats{flex-wrap:wrap;gap:8px}
+  .topic-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+@media(max-width:768px){
+  .quiz-modal{padding:18px}
+  .q-text{font-size:14px}
+}
+</style>
+
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand">🧠 Reasoning <span>MP Police SI/ASI</span></div>
+  <div class="nav-stats">
+    <div class="ns">✅ <b id="nav-correct">0</b></div>
+    <div class="ns">❌ <b id="nav-wrong">0</b></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">MP Police SI/ASI Exam</div>
+  <h1>Reasoning Quiz</h1>
+  <p>तर्कशक्ति की मजबूत तैयारी — 270+ प्रश्न, 10 Topics, Timer के साथ</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="sn">270+</span><span class="sl">Questions</span></div>
+    <div class="stat"><span class="sn">10</span><span class="sl">Topics</span></div>
+    <div class="stat"><span class="sn">30s</span><span class="sl">Per Q</span></div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section class="topics-section" id="topics">
+  <div class="section-title">Topic चुनो — Quiz शुरू करो</div>
+  <div class="topic-grid">
+    <div class="topic-card featured" onclick="startQuiz('all')">
+      <span class="tc-icon">🎯</span>
+      <div class="tc-name">सभी Topics — Mixed</div>
+      <div class="tc-count">270+ Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:100%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('analogy')">
+      <span class="tc-icon">🔗</span>
+      <div class="tc-name">Analogy (सादृश्यता)</div>
+      <div class="tc-count">27 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:27%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('series')">
+      <span class="tc-icon">🔢</span>
+      <div class="tc-name">Series (श्रृंखला)</div>
+      <div class="tc-count">27 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:27%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('coding')">
+      <span class="tc-icon">🔐</span>
+      <div class="tc-name">Coding-Decoding</div>
+      <div class="tc-count">27 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:27%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('direction')">
+      <span class="tc-icon">🧭</span>
+      <div class="tc-name">Direction & Distance</div>
+      <div class="tc-count">25 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:25%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('blood')">
+      <span class="tc-icon">👨‍👩‍👧</span>
+      <div class="tc-name">Blood Relations</div>
+      <div class="tc-count">25 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:25%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('ranking')">
+      <span class="tc-icon">📊</span>
+      <div class="tc-name">Ranking & Arrangement</div>
+      <div class="tc-count">27 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:27%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('syllogism')">
+      <span class="tc-icon">💭</span>
+      <div class="tc-name">Syllogism (न्याय)</div>
+      <div class="tc-count">25 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:25%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('puzzle')">
+      <span class="tc-icon">🧩</span>
+      <div class="tc-name">Puzzles & Seating</div>
+      <div class="tc-count">25 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:25%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('mirror')">
+      <span class="tc-icon">🪞</span>
+      <div class="tc-name">Mirror & Paper Folding</div>
+      <div class="tc-count">25 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:25%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('math_ops')">
+      <span class="tc-icon">➕</span>
+      <div class="tc-name">Mathematical Operations</div>
+      <div class="tc-count">25 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:25%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKMARKS -->
+<section class="bk-sec" id="bk-sec">
+  <div class="bk-hdr">
+    <div class="bk-title">🔖 Bookmarked Questions</div>
+    <button class="btn-clr" onclick="clearBK()">🗑️ Clear</button>
+  </div>
+  <div id="bk-list"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>🧠 <span>Reasoning Quiz</span> — MP Police SI/ASI Preparation</div>
+  <div>रोज Practice करो • मेहनत रंग लाएगी 💪</div>
+</footer>
+
+<!-- QUIZ MODAL -->
+<div class="quiz-overlay" id="qo">
+  <div class="quiz-modal">
+    <div class="quiz-header">
+      <div class="quiz-topic-name" id="qtname">Reasoning</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="timer-box" id="tbox">⏱️ <span id="tnum">30</span>s</div>
+        <button class="quit-btn" onclick="quitQ()">✕</button>
+      </div>
+    </div>
+    <div class="prog"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+    <div class="prog-text" id="pt">Question 1 of 27</div>
+    <div class="score-row">
+      <b class="sr">✅ <span id="sc">0</span></b>
+      <b class="sw">❌ <span id="sw2">0</span></b>
+      <b class="ss">⏭️ <span id="sk">0</span></b>
+    </div>
+    <div class="q-num" id="qnum">Q.1</div>
+    <div class="q-text" id="qtext"></div>
+    <div class="hint-box" id="hbox"></div>
+    <div class="opts">
+      <button class="opt" id="o0" onclick="selAns(0)"></button>
+      <button class="opt" id="o1" onclick="selAns(1)"></button>
+      <button class="opt" id="o2" onclick="selAns(2)"></button>
+      <button class="opt" id="o3" onclick="selAns(3)"></button>
+    </div>
+    <div class="exp-box" id="ebox">
+      <div class="exp-lbl">💡 Explanation</div>
+      <div id="etext"></div>
+    </div>
+    <div class="actions">
+      <button class="btn-h" onclick="showHint()">💡 Hint</button>
+      <button class="btn-b" onclick="bookmarkQ()">🔖 Save</button>
+      <button class="btn-s" onclick="skipQ()">⏭️ Skip</button>
+    </div>
+    <button class="btn-next" id="nxt" onclick="nextQ()">अगला प्रश्न →</button>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="result-overlay" id="ro">
+  <div class="result-modal">
+    <span class="r-emoji" id="remoji">🏆</span>
+    <div class="r-title" id="rtitle">शानदार!</div>
+    <span class="r-score" id="rscore">0%</span>
+    <div class="r-stats">
+      <div class="rs"><div class="rsn" id="rrc">0</div><div class="rsl">सही</div></div>
+      <div class="rs"><div class="rsn" id="rrw">0</div><div class="rsl">गलत</div></div>
+      <div class="rs"><div class="rsn" id="rrs">0</div><div class="rsl">Skip</div></div>
+      <div class="rs"><div class="rsn" id="rrt">0</div><div class="rsl">Seconds</div></div>
+    </div>
+    <div class="r-msg" id="rmsg"></div>
+    <div class="r-btns">
+      <button class="btn-gold" onclick="retryQ()">🔄 फिर से</button>
+      <button class="btn-outline" onclick="closeR()">📚 Topics</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var DB={
+analogy:[
+{q:"कलम : लेखक :: ब्रश : ?",opts:["कागज","चित्रकार","रंग","कैनवास"],ans:1,exp:"कलम लेखक का औजार, ब्रश चित्रकार का।",hint:"चित्रकार"},
+{q:"पुस्तक : पुस्तकालय :: मछली : ?",opts:["पानी","तालाब","मछलीघर","नदी"],ans:2,exp:"पुस्तकें पुस्तकालय में, मछलियाँ मछलीघर में।",hint:"मछलीघर"},
+{q:"डॉक्टर : अस्पताल :: शिक्षक : ?",opts:["पुस्तक","छात्र","विद्यालय","कक्षा"],ans:2,exp:"डॉक्टर का कार्यस्थल अस्पताल, शिक्षक का विद्यालय।",hint:"विद्यालय"},
+{q:"अंगूर : शराब :: गन्ना : ?",opts:["गुड़","चीनी","शहद","नमक"],ans:1,exp:"अंगूर से शराब, गन्ने से चीनी।",hint:"चीनी"},
+{q:"5 : 30 :: 7 : ?",opts:["42","49","56","63"],ans:2,exp:"5×(5+1)=30, 7×(7+1)=56",hint:"56"},
+{q:"घड़ी : समय :: थर्मामीटर : ?",opts:["डॉक्टर","बुखार","तापमान","दवा"],ans:2,exp:"घड़ी समय मापती है, थर्मामीटर तापमान।",hint:"तापमान"},
+{q:"16 : 4 :: 81 : ?",opts:["7","8","9","10"],ans:2,exp:"√16=4, √81=9",hint:"9"},
+{q:"नाविक : जहाज :: पायलट : ?",opts:["आकाश","हवाई अड्डा","विमान","यात्री"],ans:2,exp:"नाविक जहाज चलाता है, पायलट विमान।",hint:"विमान"},
+{q:"24 : 8 :: 54 : ?",opts:["15","16","17","18"],ans:3,exp:"24÷3=8, 54÷3=18",hint:"18"},
+{q:"गाय : बछड़ा :: घोड़ा : ?",opts:["बच्चा","पिल्ला","बाछी","बछेड़ा"],ans:3,exp:"गाय का बच्चा बछड़ा, घोड़े का बछेड़ा।",hint:"बछेड़ा"},
+{q:"36 : 6 :: 196 : ?",opts:["12","13","14","15"],ans:2,exp:"√36=6, √196=14",hint:"14"},
+{q:"8 : 512 :: 5 : ?",opts:["25","125","250","625"],ans:1,exp:"8³=512, 5³=125",hint:"125"},
+{q:"हाथ : दस्ताना :: पैर : ?",opts:["जूता","मोजा","चप्पल","सैंडल"],ans:0,exp:"हाथ पर दस्ताना, पैर पर जूता।",hint:"जूता"},
+{q:"सूर्य : प्रकाश :: बादल : ?",opts:["वर्षा","छाया","पानी","ठंड"],ans:0,exp:"सूर्य प्रकाश देता है, बादल वर्षा।",hint:"वर्षा"},
+{q:"144 : 12 :: 169 : ?",opts:["11","12","13","14"],ans:2,exp:"√144=12, √169=13",hint:"13"},
+{q:"कवि : कविता :: मूर्तिकार : ?",opts:["पत्थर","छेनी","मूर्ति","संग्रहालय"],ans:2,exp:"कवि कविता बनाता है, मूर्तिकार मूर्ति।",hint:"मूर्ति"},
+{q:"तलवार : लड़ाई :: कलम : ?",opts:["लेखन","स्याही","कागज","पुस्तक"],ans:0,exp:"तलवार लड़ाई का हथियार, कलम लेखन का।",hint:"लेखन"},
+{q:"MONKEY : ANIMAL :: ROSE : ?",opts:["RED","GARDEN","FLOWER","THORN"],ans:2,exp:"Monkey एक Animal है, Rose एक Flower है।",hint:"FLOWER"},
+{q:"ABCD : EFGH :: IJKL : ?",opts:["MNOP","NOPQ","OPQR","LMNO"],ans:0,exp:"हर समूह अगले 4 अक्षर: IJKL→MNOP",hint:"MNOP"},
+{q:"क्रोध : हिंसा :: अज्ञान : ?",opts:["शिक्षा","अंधकार","दुख","नुकसान"],ans:1,exp:"क्रोध हिंसा को जन्म देता है, अज्ञान अंधकार को।",hint:"अंधकार"},
+{q:"हिंदी : भारत :: अरबी : ?",opts:["ईरान","इराक","अरब","मिस्र"],ans:2,exp:"हिंदी भारत की भाषा, अरबी अरब की।",hint:"अरब"},
+{q:"नींद : थकान :: भोजन : ?",opts:["पेट","भूख","रसोई","पाचन"],ans:1,exp:"नींद थकान का समाधान, भोजन भूख का।",hint:"भूख"},
+{q:"इंक : पेन :: रक्त : ?",opts:["हृदय","नस","शरीर","जीवन"],ans:1,exp:"इंक पेन में, रक्त नसों में।",hint:"नस"},
+{q:"9 : 729 :: 4 : ?",opts:["16","32","64","256"],ans:2,exp:"9³=729, 4³=64",hint:"64"},
+{q:"मधुमक्खी : शहद :: रेशमकीट : ?",opts:["कीड़ा","कोकून","कपड़ा","रेशम"],ans:3,exp:"मधुमक्खी शहद बनाती है, रेशमकीट रेशम।",hint:"रेशम"},
+{q:"COME : XLNV :: BACK : ?",opts:["YZXP","YZPK","YZIP","YZXK"],ans:0,exp:"Mirror coding: B→Y,A→Z,C→X,K→P=YZXP",hint:"YZXP"},
+{q:"पक्षी : पंख :: मछली : ?",opts:["पूँछ","Fins","शल्क","गलफड़े"],ans:1,exp:"पक्षी पंखों से उड़ता, मछली fins से तैरती।",hint:"Fins"}
+],
+series:[
+{q:"2,4,8,16,32,?",opts:["48","56","64","72"],ans:2,exp:"×2: 32×2=64",hint:"64"},
+{q:"1,4,9,16,25,?",opts:["30","36","42","49"],ans:1,exp:"n²: 6²=36",hint:"36"},
+{q:"3,6,11,18,27,?",opts:["36","38","40","42"],ans:1,exp:"+3,+5,+7,+9,+11: 27+11=38",hint:"38"},
+{q:"Z,X,V,T,R,?",opts:["P","Q","O","N"],ans:0,exp:"-2: R-2=P",hint:"P"},
+{q:"1,1,2,3,5,8,13,?",opts:["18","20","21","25"],ans:2,exp:"Fibonacci: 8+13=21",hint:"21"},
+{q:"5,10,20,40,80,?",opts:["120","140","160","180"],ans:2,exp:"×2: 80×2=160",hint:"160"},
+{q:"A,C,F,J,O,?",opts:["T","U","V","W"],ans:1,exp:"+2,+3,+4,+5,+6: O+6=U",hint:"U"},
+{q:"100,91,83,76,70,?",opts:["62","64","65","66"],ans:2,exp:"-9,-8,-7,-6,-5: 70-5=65",hint:"65"},
+{q:"2,6,12,20,30,?",opts:["40","42","44","46"],ans:1,exp:"n(n+1): 6×7=42",hint:"42"},
+{q:"AB,CD,EF,GH,?",opts:["IJ","JK","HI","JI"],ans:0,exp:"अगले 2 अक्षर: IJ",hint:"IJ"},
+{q:"3,9,27,81,243,?",opts:["486","729","972","1000"],ans:1,exp:"×3: 243×3=729",hint:"729"},
+{q:"1,3,7,15,31,?",opts:["51","53","61","63"],ans:3,exp:"×2+1: 31×2+1=63",hint:"63"},
+{q:"10,9,7,4,0,?",opts:["-3","-4","-5","-6"],ans:2,exp:"-1,-2,-3,-4,-5: 0-5=-5",hint:"-5"},
+{q:"AZ,BY,CX,DW,?",opts:["EV","EU","FV","EW"],ans:0,exp:"आगे+1, पीछे-1: EV",hint:"EV"},
+{q:"4,7,12,19,28,?",opts:["37","39","41","43"],ans:1,exp:"+3,+5,+7,+9,+11: 28+11=39",hint:"39"},
+{q:"B,E,H,K,N,?",opts:["P","Q","R","S"],ans:1,exp:"+3: N+3=Q",hint:"Q"},
+{q:"2,3,5,8,13,21,?",opts:["30","33","34","35"],ans:2,exp:"Fibonacci: 13+21=34",hint:"34"},
+{q:"17,19,23,29,31,37,?",opts:["39","41","43","47"],ans:1,exp:"अभाज्य संख्याएं: 41",hint:"41"},
+{q:"1000,500,250,125,?",opts:["50","62.5","75","100"],ans:1,exp:"÷2: 125÷2=62.5",hint:"62.5"},
+{q:"5,11,23,47,95,?",opts:["189","191","193","197"],ans:1,exp:"×2+1: 95×2+1=191",hint:"191"},
+{q:"J,M,P,S,V,?",opts:["X","Y","Z","W"],ans:1,exp:"+3: V+3=Y",hint:"Y"},
+{q:"1,8,27,64,125,?",opts:["196","206","216","226"],ans:2,exp:"n³: 6³=216",hint:"216"},
+{q:"3,4,6,9,13,18,?",opts:["22","23","24","25"],ans:2,exp:"+1,+2,+3,+4,+5,+6: 18+6=24",hint:"24"},
+{q:"YXW,VUT,SRQ,?",opts:["PON","PNO","ONP","NPO"],ans:0,exp:"-3 हर group: PON",hint:"PON"},
+{q:"7,14,21,28,35,?",opts:["40","42","45","49"],ans:1,exp:"×7: 35+7=42",hint:"42"},
+{q:"ACE,GIK,MOQ,?",opts:["STV","SRU","SUW","SVX"],ans:2,exp:"+6 हर group: SUW",hint:"SUW"},
+{q:"0,1,3,6,10,15,?",opts:["19","20","21","22"],ans:2,exp:"त्रिभुज संख्या: 15+6=21",hint:"21"}
+],
+coding:[
+{q:"POLICE को QPMJDF लिखें तो CRIME को?",opts:["DSJNF","DSJMF","ESJNF","DRIMF"],ans:0,exp:"+1: C→D,R→S,I→J,M→N,E→F=DSJNF",hint:"DSJNF"},
+{q:"MANGO को OCPIQ लिखें तो APPLE को?",opts:["CRRNG","CRRNF","CRRNH","CRSNG"],ans:0,exp:"+2: A→C,P→R,P→R,L→N,E→G=CRRNG",hint:"CRRNG"},
+{q:"SUN को VXQ लिखें तो MOON को?",opts:["PRRQ","PRRO","PRRP","QRRP"],ans:0,exp:"+3: M→P,O→R,O→R,N→Q=PRRQ",hint:"PRRQ"},
+{q:"COLD=EQNF तो WARM=?",opts:["YCTO","YDTO","YCSP","YCTS"],ans:0,exp:"+2: W→Y,A→C,R→T,M→O=YCTO",hint:"YCTO"},
+{q:"CAT को ECV लिखें तो DOG को?",opts:["FQI","FPI","EQI","FQH"],ans:0,exp:"+2: D→F,O→Q,G→I=FQI",hint:"FQI"},
+{q:"ROSE=TQUG तो LILY=?",opts:["NKNA","NJNA","NKOA","NJOA"],ans:0,exp:"+2: L→N,I→K,L→N,Y→A=NKNA",hint:"NKNA"},
+{q:"1=A, 2=B...26=Z तो EXAM=?",opts:["5,24,1,13","5,23,1,13","5,24,2,13","4,24,1,13"],ans:0,exp:"E=5,X=24,A=1,M=13",hint:"5,24,1,13"},
+{q:"PENCIL को RGPEKN लिखें तो ERASER को?",opts:["GTCUGT","GTCUGU","GUCUGT","GTCUFT"],ans:0,exp:"+2: E→G,R→T,A→C,S→U,E→G,R→T=GTCUGT",hint:"GTCUGT"},
+{q:"BCD=234 तो PQR=?",opts:["161617","161718","171718","161719"],ans:1,exp:"P=16,Q=17,R=18=161718",hint:"161718"},
+{q:"WATER में W+A+T+E+R योग?",opts:["65","67","69","71"],ans:1,exp:"W=23,A=1,T=20,E=5,R=18=67",hint:"67"},
+{q:"COME : XLNV :: BACK : ?",opts:["YZXP","YZPK","YZIP","ABXK"],ans:0,exp:"Mirror: B→Y,A→Z,C→X,K→P=YZXP",hint:"YZXP"},
+{q:"NORTH=75 तो SOUTH=?",opts:["78","81","83","85"],ans:2,exp:"S+O+U+T+H=19+15+21+20+8=83",hint:"83"},
+{q:"BLACK को DNCEM लिखें तो WHITE को?",opts:["YJKVG","YJKUG","YIKVG","ZJKVG"],ans:0,exp:"+2: W→Y,H→J,I→K,T→V,E→G=YJKVG",hint:"YJKVG"},
+{q:"TABLE=GZYOV तो CHAIR=?",opts:["XSZRI","XSZRJ","XSZQI","YSZRI"],ans:0,exp:"Mirror: C→X,H→S,A→Z,I→R,R→I=XSZRI",hint:"XSZRI"},
+{q:"EXAM में E+X+A+M योग?",opts:["40","42","43","44"],ans:2,exp:"E=5,X=24,A=1,M=13=43",hint:"43"},
+{q:"KING को LKOH लिखें तो QUEEN को?",opts:["RVFFO","RVFFP","RVFGP","SVFFO"],ans:0,exp:"+1: Q→R,U→V,E→F,E→F,N→O=RVFFO",hint:"RVFFO"},
+{q:"POLICE में P+O+L+I+C+E योग?",opts:["58","59","60","61"],ans:2,exp:"P=16,O=15,L=12,I=9,C=3,E=5=60",hint:"60"},
+{q:"MAP में M+A+P योग?",opts:["28","29","30","31"],ans:2,exp:"M=13,A=1,P=16=30",hint:"30"},
+{q:"YES को BVH लिखें तो NO को?",opts:["ML","LM","MN","NL"],ans:0,exp:"Mirror: N=14→13=M, O=15→12=L=ML",hint:"ML"},
+{q:"DELHI में D+E+L+H+I योग?",opts:["36","37","38","39"],ans:2,exp:"D=4,E=5,L=12,H=8,I=9=38",hint:"38"},
+{q:"यदि EASY=50 तो HARD=?",opts:["29","30","31","32"],ans:2,exp:"E+A+S+Y=5+1+19+25=50. H+A+R+D=8+1+18+4=31",hint:"31"},
+{q:"ROSE में R+O+S+E योग?",opts:["54","55","57","58"],ans:2,exp:"R=18,O=15,S=19,E=5=57",hint:"57"},
+{q:"JUMP को KWOR लिखें तो RUN को?",opts:["SWP","SVP","SVO","TWP"],ans:0,exp:"+1,+2,+2: R→S,U→W,N→P=SWP",hint:"SWP"},
+{q:"HARD में H+A+R+D योग?",opts:["29","30","31","32"],ans:2,exp:"H=8,A=1,R=18,D=4=31",hint:"31"},
+{q:"MAP को OCS लिखें तो RUN को?",opts:["TWP","TXP","TWQ","SWP"],ans:0,exp:"+2: R→T,U→W,N→P=TWP",hint:"TWP"},
+{q:"यदि 2=B, 5=E, 3=C तो FACE=?",opts:["6,1,3,5","6,1,2,5","5,1,3,4","6,2,3,5"],ans:0,exp:"F=6,A=1,C=3,E=5=6,1,3,5",hint:"6,1,3,5"},
+{q:"INDIA में I+N+D+I+A योग?",opts:["36","37","38","39"],ans:1,exp:"I=9,N=14,D=4,I=9,A=1=37",hint:"37"}
+],
+direction:[
+{q:"सीता पूर्व 8km, फिर दक्षिण 6km। शुरू से दूरी?",opts:["8km","10km","12km","14km"],ans:1,exp:"√(8²+6²)=√100=10km",hint:"10km"},
+{q:"मोहन उत्तर चला, दाईं मुड़ा, फिर दाईं। अब?",opts:["उत्तर","दक्षिण","पूर्व","पश्चिम"],ans:1,exp:"उत्तर→दाईं=पूर्व→दाईं=दक्षिण",hint:"दक्षिण"},
+{q:"A, B से 10m उत्तर। C, B से 5m पूर्व। A-C दूरी?",opts:["5m","√125m","√75m","15m"],ans:1,exp:"A=(0,10),C=(5,0)→√(25+100)=√125m",hint:"√125m"},
+{q:"सूरज उगने की दिशा में मुँह। दाईं?",opts:["उत्तर","दक्षिण","पूर्व","पश्चिम"],ans:1,exp:"पूर्व की ओर मुँह→दाईं=दक्षिण",hint:"दक्षिण"},
+{q:"P, Q से 4m पश्चिम। R, Q से 3m उत्तर। P-R दूरी?",opts:["4m","5m","6m","7m"],ans:1,exp:"P=(-4,0),R=(0,3)→√(16+9)=5m",hint:"5m"},
+{q:"राहुल NE चला, 90° दाईं मुड़ा। अब?",opts:["NW","SE","SW","N"],ans:1,exp:"NE+90° दाईं=SE",hint:"SE"},
+{q:"A घर से N3km, E4km, S3km। घर से दूरी?",opts:["3km","4km","5km","7km"],ans:1,exp:"N3+S3 cancel, E4 रहा=4km",hint:"4km"},
+{q:"मैं पूर्व चल रहा। 3 बार बाईं मुड़ा। अब?",opts:["उत्तर","दक्षिण","पूर्व","पश्चिम"],ans:1,exp:"E→N→W→S: 3 बार बाईं=दक्षिण",hint:"दक्षिण"},
+{q:"X, Y से 6m उत्तर। Z, Y से 8m पश्चिम। X-Z दूरी?",opts:["8m","10m","12m","14m"],ans:1,exp:"√(6²+8²)=√100=10m",hint:"10m"},
+{q:"दक्षिण मुँह → बाईं ओर?",opts:["उत्तर","दक्षिण","पूर्व","पश्चिम"],ans:2,exp:"दक्षिण→बाईं=पूर्व",hint:"पूर्व"},
+{q:"N10m, E10m, S10m, W10m। अब?",opts:["उत्तर","शुरुआत पर","पूर्व","दक्षिण"],ans:1,exp:"Square path→शुरुआत पर",hint:"शुरुआत पर"},
+{q:"P से Q 7m उत्तर। Q से R 24m पूर्व। P-R?",opts:["24m","25m","26m","31m"],ans:1,exp:"√(7²+24²)=√625=25m",hint:"25m"},
+{q:"बाईं मुड़ने पर दक्षिण। पहले?",opts:["उत्तर","पूर्व","पश्चिम","दक्षिण"],ans:1,exp:"पूर्व+बाईं=दक्षिण",hint:"पूर्व"},
+{q:"N3km, E2km, S3km, W3km। शुरू से?",opts:["1km पश्चिम","1km पूर्व","2km पश्चिम","शुरुआत पर"],ans:0,exp:"N3+S3 cancel, E2-W3=-1=1km west",hint:"1km पश्चिम"},
+{q:"15m उत्तर, 20m पूर्व। सीधे वापस?",opts:["25m","30m","35m","40m"],ans:0,exp:"√(15²+20²)=√625=25m",hint:"25m"},
+{q:"रवि SW 5km, फिर NE मुड़ा। शुरू से?",opts:["0km","5km","10km","2.5km"],ans:0,exp:"SW+NE विपरीत→वापस=0km",hint:"0km"},
+{q:"सुबह 7 बजे परछाईं किस ओर?",opts:["पूर्व","पश्चिम","उत्तर","दक्षिण"],ans:1,exp:"सुबह सूरज पूर्व→परछाईं पश्चिम",hint:"पश्चिम"},
+{q:"A, B के NE में। C, B के SE में। A, C के सापेक्ष?",opts:["उत्तर","दक्षिण","पूर्व","पश्चिम"],ans:0,exp:"A=NE, C=SE→A, C के उत्तर में",hint:"उत्तर"},
+{q:"राम उत्तर, श्याम दक्षिण। राम की बाईं = श्याम की?",opts:["बाईं","दाईं","उत्तर","दक्षिण"],ans:1,exp:"उत्तर→बाईं=पश्चिम। दक्षिण→दाईं=पश्चिम। श्याम की दाईं।",hint:"दाईं"},
+{q:"5m पूर्व, 5m उत्तर, 5m पश्चिम, 5m दक्षिण। कुल चली दूरी?",opts:["0m","10m","20m","25m"],ans:2,exp:"5+5+5+5=20m",hint:"20m"},
+{q:"घड़ी 6 बजे घंटे की सुई = किस दिशा?",opts:["उत्तर","दक्षिण","पूर्व","पश्चिम"],ans:1,exp:"6 बजे नीचे=दक्षिण",hint:"दक्षिण"},
+{q:"3 बार 90° दाईं = कुल?",opts:["180°","270°","360°","90°"],ans:1,exp:"3×90°=270°",hint:"270°"},
+{q:"A=(0,0), B=(3,4)। A-B दूरी?",opts:["3","4","5","7"],ans:2,exp:"√(9+16)=5",hint:"5"},
+{q:"उत्तर चला, बाईं, फिर बाईं। अब?",opts:["उत्तर","दक्षिण","पूर्व","पश्चिम"],ans:1,exp:"N→W→S=दक्षिण",hint:"दक्षिण"},
+{q:"N→E→S→W→? दिशा चक्र",opts:["N","E","S","W"],ans:0,exp:"N→E→S→W→N वापस",hint:"N"}
+]
+
+,
+blood:[
+{q:"A, B का भाई। B, C की बेटी। D, C का पति। A, D का?",opts:["बेटा","दामाद","भाई","नाती"],ans:0,exp:"D+C के बच्चे: B,A। A=D का बेटा।",hint:"बेटा"},
+{q:"X की माँ Y। Y का भाई Z। Z का बेटा W। W, X का?",opts:["मामा","मामेरा भाई","चाचा","भाई"],ans:1,exp:"Z=X का मामा। W=Z का बेटा=X का मामेरा भाई।",hint:"मामेरा भाई"},
+{q:"'वह मेरे पिता का इकलौता बेटा है।' वह मेरा?",opts:["भाई","मैं खुद","बेटा","चाचा"],ans:1,exp:"पिता का इकलौता बेटा=मैं।",hint:"मैं खुद"},
+{q:"तस्वीर में 'इसके पिता मेरे पिता के बेटे हैं।' तस्वीर में?",opts:["भाई","बेटा","पिता","भतीजा"],ans:1,exp:"मेरे पिता के बेटे=मैं→इसके पिता=मैं→यह मेरा बेटा।",hint:"बेटा"},
+{q:"M की बहन N। O, M का पिता। P, O की पत्नी। P, N का?",opts:["माँ","चाची","दादी","मौसी"],ans:0,exp:"O+P के बच्चे: M,N। P=N की माँ।",hint:"माँ"},
+{q:"X की दादी Y। Z, Y का बेटा। Z, X का?",opts:["पिता","चाचा","दादा","भाई"],ans:1,exp:"Z=X के पिता का भाई=चाचा।",hint:"चाचा"},
+{q:"A, B का भाई। B, C की माँ। D, C का भाई। A, D का?",opts:["मामा","चाचा","भाई","दादा"],ans:0,exp:"A=B का भाई=C का मामा=D का मामा।",hint:"मामा"},
+{q:"P की माँ Q की बहन। Q का बेटा R। P, R का?",opts:["भाई","बहन","मौसेरा भाई-बहन","चाचेरा"],ans:2,exp:"Q=P की मौसी। R=Q का बेटा=P का मौसेरा।",hint:"मौसेरा"},
+{q:"A, B का पिता। C, B की बेटी। C का पति D। A, D का?",opts:["ससुर","नाना","पिता","दादा"],ans:1,exp:"C=A की पोती। D=C का पति। A=D का नाना।",hint:"नाना"},
+{q:"X की नानी Y। Z, Y का पति। Z, X का?",opts:["नाना","दादा","मामा","चाचा"],ans:0,exp:"Y=X की नानी। Z=Y का पति=X का नाना।",hint:"नाना"},
+{q:"मेरे पिता की बहन=मेरी?",opts:["मौसी","चाची","बुआ","नानी"],ans:2,exp:"पिता की बहन=बुआ।",hint:"बुआ"},
+{q:"P का बेटा Q। Q की बहन R। R का बेटा S। P, S का?",opts:["दादा/नाना","पिता","चाचा","मामा"],ans:0,exp:"P→Q,R→S। P=S का नाना/दादा।",hint:"नाना/दादा"},
+{q:"'वह लड़की मेरे दादा की इकलौती बेटी की बेटी।' वह?",opts:["बहन","चचेरी बहन","भतीजी","बेटी"],ans:0,exp:"दादा की बेटी=माँ। माँ की बेटी=मेरी बहन।",hint:"बहन"},
+{q:"तस्वीर में 'उसका भाई मेरी माँ का बेटा है।' वह?",opts:["माँ","बहन","मौसी","भांजी"],ans:1,exp:"मेरी माँ का बेटा=मेरा भाई=उसका भाई→वह मेरी बहन।",hint:"बहन"},
+{q:"P की माँ Q। Q की बहन R। R का बेटा S। S, P का?",opts:["चाचा","मामा","भाई","मौसेरा भाई"],ans:3,exp:"R=P की मौसी। S=R का बेटा=P का मौसेरा भाई।",hint:"मौसेरा भाई"},
+{q:"A+B=A,B की बेटी। A×B=A,B का भाई। P+Q×R में P?",opts:["R की बेटी","R की बहन","R की मौसी","R की माँ"],ans:2,exp:"P=Q की बेटी, Q=R का भाई→P=R की मौसी।",hint:"R की मौसी"},
+{q:"मेरी माँ के भाई का बेटा=मेरा?",opts:["चाचेरा भाई","मामेरा भाई","भतीजा","भांजा"],ans:1,exp:"माँ का भाई=मामा। मामा का बेटा=मामेरा भाई।",hint:"मामेरा भाई"},
+{q:"A, B का पोता। C, A की माँ। D, C का भाई। B, D का?",opts:["पिता","चाचा","भाई","दादा"],ans:0,exp:"C=B का बेटा/बेटी। D=C का भाई=B का बेटा। B=D का पिता।",hint:"पिता"},
+{q:"राम की बहन=सीता। सीता का भाई=श्याम। राम, श्याम का?",opts:["भाई","दोस्त","चाचा","नाना"],ans:0,exp:"राम,सीता,श्याम एक परिवार। राम=श्याम का भाई।",hint:"भाई"},
+{q:"A का भाई B। B की बेटी C। C का भाई D। A, D का?",opts:["चाचा","मामा","दादा","भाई"],ans:0,exp:"A=B का भाई। C,D=B के बच्चे। A=D का चाचा।",hint:"चाचा"},
+{q:"X की माँ=Y। Y के पिता=Z। Z, X का?",opts:["पिता","नाना","दादा","चाचा"],ans:1,exp:"Y=X की माँ। Z=Y के पिता=X के नाना।",hint:"नाना"},
+{q:"A की बहन B। B की माँ C। C का पति D। D, A का?",opts:["पिता","चाचा","नाना","भाई"],ans:0,exp:"C+D के बच्चे: A,B। D=A का पिता।",hint:"पिता"},
+{q:"P, Q की माँ। R, P की बेटी। Q, R का?",opts:["माँ","भाई","बहन","चाचा"],ans:2,exp:"P→Q,R दोनों बच्चे। Q=R की बहन/भाई।",hint:"बहन/भाई"},
+{q:"मेरे पिता के पिता=मेरे?",opts:["नाना","दादा","चाचा","मामा"],ans:1,exp:"पिता के पिता=दादा।",hint:"दादा"},
+{q:"A, B का भाई। C, A की माँ। D, C का पति। B, D का?",opts:["बेटा","दामाद","भाई","पोता"],ans:0,exp:"C+D→A,B। B=D का बेटा।",hint:"बेटा"}
+],
+ranking:[
+{q:"40 छात्रों में A ऊपर से 15th। नीचे से?",opts:["24","25","26","27"],ans:2,exp:"40-15+1=26",hint:"26"},
+{q:"100 में Rahul ऊपर से 40th। नीचे से?",opts:["59","60","61","62"],ans:2,exp:"100-40+1=61",hint:"61"},
+{q:"Row में X ऊपर से 8th, नीचे से 12th। कुल?",opts:["18","19","20","21"],ans:1,exp:"8+12-1=19",hint:"19"},
+{q:"Line में A बाईं से 7th, दाईं से 13th। कुल?",opts:["18","19","20","21"],ans:1,exp:"7+13-1=19",hint:"19"},
+{q:"50 में Seema ऊपर से 20th। नीचे से?",opts:["29","30","31","32"],ans:2,exp:"50-20+1=31",hint:"31"},
+{q:"A,B,C,D,E। A>B>C। D>E। C>D। सबसे कम?",opts:["C","D","E","B"],ans:2,exp:"A>B>C>D>E। सबसे कम=E",hint:"E"},
+{q:"P बाईं से 5th। Q दाईं से 6th। P,Q बीच 3 लोग। कुल?",opts:["12","13","14","15"],ans:2,exp:"5+3+1+6-1=14",hint:"14"},
+{q:"Height: A=5th ऊपर से, 3rd नीचे से। कुल?",opts:["5","6","7","8"],ans:2,exp:"5+3-1=7",hint:"7"},
+{q:"60 में Priya ऊपर से 25th। नीचे से?",opts:["34","35","36","37"],ans:2,exp:"60-25+1=36",hint:"36"},
+{q:"25 छात्र। Aman=10th ऊपर से। Bman=Aman से 5 नीचे। Bman नीचे से?",opts:["10","11","12","13"],ans:1,exp:"Bman=15th। 25-15+1=11",hint:"11"},
+{q:"A,B,C,D,E marks। A>B>C। D>E। C>D। 1st?",opts:["A","C","D","E"],ans:0,exp:"A>B>C>D>E। 1st=A",hint:"A"},
+{q:"P,Q,R,S,T Speed। Q=सबसे तेज। P=4th। T>P। R<S। 2nd?",opts:["T","R","S","P"],ans:0,exp:"Q=1st, T>P=4th→T=2nd",hint:"T"},
+{q:"A,B,C,D,E उम्र। C=सबसे बड़ा। E=सबसे छोटा। B>D। A>B। 2nd?",opts:["A","B","D","E"],ans:0,exp:"C>A>B>D>E। 2nd=A",hint:"A"},
+{q:"Row में X=8th बाईं। Y=X से 5 दाईं। Y=दाईं से 4th। कुल?",opts:["15","16","17","18"],ans:1,exp:"Y=13th बाईं। 13+4-1=16",hint:"16"},
+{q:"Race: A=3rd। B, A से 2 आगे। 1st?",opts:["A","B","C","D"],ans:1,exp:"A=3, B=3-2=1st",hint:"B"},
+{q:"Height: B=3rd। A>C। D>E। E<B। सबसे लंबा?",opts:["A","B","C","D"],ans:0,exp:"A>C, E<B=3rd→A सबसे लंबा",hint:"A"},
+{q:"Shelf: Red=3rd। Blue, Red से 2 ऊपर। Blue=?",opts:["1st","2nd","3rd","4th"],ans:0,exp:"Red=3, Blue=3-2=1st",hint:"1st"},
+{q:"A,B,C,D,E। A=3rd। B, A से 2 ऊपर। E=last। C>D। Top?",opts:["B","C","D","A"],ans:0,exp:"A=3, B=1. Top=B",hint:"B"},
+{q:"5 पुस्तकें। A=top। E=bottom। B>D। C<B। 3rd?",opts:["B","C","D","E"],ans:1,exp:"A>B>C>D>E। 3rd=C",hint:"C"},
+{q:"30 में Ravi ऊपर से 12th। नीचे से?",opts:["17","18","19","20"],ans:2,exp:"30-12+1=19",hint:"19"},
+{q:"A,B,C,D। A>B। C<D। B>C। Lightest?",opts:["A","B","C","D"],ans:2,exp:"A>B>C, D>C→C सबसे हल्का।",hint:"C"},
+{q:"Row में A=5th बाईं, 10th दाईं। कुल?",opts:["13","14","15","16"],ans:1,exp:"5+10-1=14",hint:"14"},
+{q:"A,B,C,D,E,F salary। C=3rd। A>B। B=4th। 1st?",opts:["A","C","D","E"],ans:0,exp:"B=4th, A>B→A=1st",hint:"A"},
+{q:"Line: P=3rd बाईं। Q=P से 4 दाईं। Q=दाईं से 3rd। कुल?",opts:["8","9","10","11"],ans:1,exp:"Q=7th बाईं। 7+3-1=9",hint:"9"},
+{q:"P,Q,R,S,T वजन। Q=2nd। P>R। T=last। S>R। 1st?",opts:["P","Q","S","T"],ans:2,exp:"Q=2nd→S=1st सबसे भारी",hint:"S"}
+],
+syllogism:[
+{q:"सभी कुत्ते जानवर। सभी जानवर स्तनधारी। निष्कर्ष?",opts:["सभी कुत्ते स्तनधारी","कुछ स्तनधारी कुत्ते","A और B दोनों","कोई नहीं"],ans:2,exp:"कुत्ते→जानवर→स्तनधारी। दोनों सही।",hint:"दोनों"},
+{q:"कुछ फूल लाल। सभी लाल चीजें सुंदर।",opts:["कुछ फूल सुंदर","सभी फूल सुंदर","कोई नहीं","सभी सुंदर फूल"],ans:0,exp:"कुछ फूल लाल→सुंदर।",hint:"कुछ फूल सुंदर"},
+{q:"कोई मेज कुर्सी नहीं। सभी कुर्सियाँ लकड़ी।",opts:["कोई मेज लकड़ी नहीं","कुछ लकड़ी मेज","कोई निष्कर्ष नहीं","सभी मेज लकड़ी"],ans:2,exp:"मेज लकड़ी भी हो सकती है।",hint:"कोई निष्कर्ष नहीं"},
+{q:"सभी A, B। कोई B, C नहीं।",opts:["कोई A,C नहीं","कुछ A,C","सभी A,C","कोई नहीं"],ans:0,exp:"A⊆B, B∩C=∅→A∩C=∅",hint:"कोई A,C नहीं"},
+{q:"कुछ पक्षी उड़ते। सभी उड़ने वाले स्वतंत्र।",opts:["सभी पक्षी स्वतंत्र","कुछ पक्षी स्वतंत्र","कोई नहीं","उड़ने वाले=पक्षी"],ans:1,exp:"कुछ पक्षी→स्वतंत्र।",hint:"कुछ पक्षी स्वतंत्र"},
+{q:"सभी डॉक्टर पढ़े-लिखे। राम डॉक्टर।",opts:["राम पढ़ा-लिखा","राम अमीर","डॉक्टर अमीर","कोई नहीं"],ans:0,exp:"राम→डॉक्टर→पढ़ा-लिखा।",hint:"राम पढ़ा-लिखा"},
+{q:"सभी मनुष्य नश्वर। सुकरात मनुष्य।",opts:["सुकरात नश्वर","सुकरात अमर","मनुष्य अमर","कोई नहीं"],ans:0,exp:"Classic syllogism।",hint:"सुकरात नश्वर"},
+{q:"सभी P,Q। सभी Q,R। कुछ R,S।",opts:["सभी P,R","कुछ P,S","A और B","केवल A"],ans:3,exp:"P→Q→R✓ P,S सीधा नहीं।",hint:"केवल A"},
+{q:"कुछ A,B। सभी B,C।",opts:["कुछ A,C","सभी A,C","कोई A,C नहीं","कुछ C,A नहीं"],ans:0,exp:"कुछ A→B→C।",hint:"कुछ A,C"},
+{q:"सभी बाघ जंगली। कोई जंगली पालतू नहीं।",opts:["कोई बाघ पालतू नहीं","कुछ बाघ पालतू","सभी पालतू बाघ","कोई नहीं"],ans:0,exp:"बाघ→जंगली, जंगली∩पालतू=∅",hint:"कोई बाघ पालतू नहीं"},
+{q:"सभी फूल खूबसूरत। गुलाब एक फूल।",opts:["गुलाब खूबसूरत","गुलाब सुगंधित","सुंदर=फूल","कोई नहीं"],ans:0,exp:"गुलाब→फूल→खूबसूरत।",hint:"गुलाब खूबसूरत"},
+{q:"कुछ पुस्तकें पुरानी। सभी पुरानी=मूल्यवान।",opts:["कुछ पुस्तकें मूल्यवान","सभी मूल्यवान","पुरानी=मूल्यवान","A और C दोनों"],ans:3,exp:"A और C दोनों सही।",hint:"A और C दोनों"},
+{q:"कुछ बिल्लियाँ काली। कोई काला जादुई नहीं।",opts:["कुछ बिल्लियाँ जादुई नहीं","सभी जादुई","कुछ जादुई","कोई बिल्ली जादुई नहीं"],ans:0,exp:"काली बिल्लियाँ→जादुई नहीं।",hint:"कुछ बिल्लियाँ जादुई नहीं"},
+{q:"सभी नेता ईमानदार। X नेता नहीं।",opts:["X ईमानदार नहीं","X ईमानदार हो सकता","X बेईमान","कोई नहीं"],ans:1,exp:"X नेता नहीं→ईमानदार हो सकता भी।",hint:"X ईमानदार हो सकता"},
+{q:"कोई A,B नहीं। कोई B,C नहीं।",opts:["कोई A,C नहीं","कुछ A,C","कोई निष्कर्ष नहीं","सभी A,C"],ans:2,exp:"A,C का सीधा संबंध अज्ञात।",hint:"कोई निष्कर्ष नहीं"},
+{q:"कुछ पुलिस बहादुर। सभी बहादुर देशभक्त।",opts:["सभी पुलिस देशभक्त","कुछ पुलिस देशभक्त","कुछ देशभक्त पुलिस","A और B"],ans:1,exp:"कुछ पुलिस→बहादुर→देशभक्त।",hint:"कुछ पुलिस देशभक्त"},
+{q:"सभी M,N। सभी N,O। सभी O,P।",opts:["सभी M,P","सभी N,P","A और B दोनों","कुछ M,P"],ans:2,exp:"M→N→O→P। दोनों सही।",hint:"A और B दोनों"},
+{q:"कुछ कार तेज। कोई तेज=सुरक्षित नहीं।",opts:["कुछ कार सुरक्षित नहीं","सभी कार असुरक्षित","कुछ कार सुरक्षित","A और C"],ans:0,exp:"कुछ कार→तेज→असुरक्षित।",hint:"कुछ कार सुरक्षित नहीं"},
+{q:"सभी P,Q। कुछ Q,R नहीं।",opts:["कुछ P,R नहीं","सभी P,R","कोई P,R नहीं","कोई निष्कर्ष नहीं"],ans:3,exp:"P किस हिस्से में=अज्ञात।",hint:"कोई निष्कर्ष नहीं"},
+{q:"कोई फल सब्जी नहीं। कुछ सब्जियाँ हरी।",opts:["कुछ फल हरे","कोई फल हरा नहीं","कुछ हरी=फल नहीं","कोई निष्कर्ष"],ans:2,exp:"हरी सब्जियाँ→फल नहीं।",hint:"कुछ हरी=फल नहीं"},
+{q:"कुछ छात्र मेहनती। सभी मेहनती सफल।",opts:["कुछ छात्र सफल","सभी छात्र सफल","सफल=छात्र","कोई नहीं"],ans:0,exp:"कुछ छात्र→मेहनती→सफल।",hint:"कुछ छात्र सफल"},
+{q:"सभी X,Y। कोई Y,Z नहीं। कुछ Z,W।",opts:["कोई X,Z नहीं","कुछ W,Y नहीं","A और B दोनों","कोई X,W नहीं"],ans:2,exp:"X∩Z=∅, कुछ W not Y। दोनों।",hint:"A और B दोनों"},
+{q:"सभी पत्थर भारी। कोई भारी=उड़ नहीं सकता।",opts:["कोई पत्थर नहीं उड़ सकता","कुछ पत्थर उड़ते","पत्थर हल्के","कोई नहीं"],ans:0,exp:"पत्थर→भारी→उड़ नहीं सकता।",hint:"कोई पत्थर नहीं उड़ सकता"},
+{q:"सभी A,B। कुछ B,C।",opts:["कुछ A,C","सभी A,C","कोई निष्कर्ष नहीं","कोई A,C नहीं"],ans:2,exp:"A किस B में=अज्ञात।",hint:"कोई निष्कर्ष नहीं"}
+],
+puzzle:[
+{q:"A,B,C,D,E गोल मेज। A के दाईं B। C के बाईं D। E, A के सामने। B के सामने?",opts:["C","D","E","A"],ans:1,exp:"A-B-D-E-C। B के सामने=D",hint:"D"},
+{q:"6 मंजिल। A=top, F=bottom। B>D, C>E, E>B, D>F। 3rd?",opts:["B","C","D","E"],ans:0,exp:"A=6,C=5,E=4,B=3,D=2,F=1। 3rd=B",hint:"B"},
+{q:"P,Q,R,S,T पूर्व। Q, P दाईं। T, Q दाईं। R, T बाईं। S=सबसे दाईं। 2nd?",opts:["P","Q","R","T"],ans:1,exp:"P-Q-T-R-S। 2nd=Q",hint:"Q"},
+{q:"7 पुस्तकें। इतिहास=4th। भूगोल=7th। संस्कृत<गणित<विज्ञान। 4th?",opts:["गणित","हिंदी","इतिहास","विज्ञान"],ans:2,exp:"4th=इतिहास",hint:"इतिहास"},
+{q:"5 मंजिल। E=top। A>C, C>B, D>B। ऊपर से 2nd?",opts:["A","B","C","D"],ans:3,exp:"E=5,D=4,A=3,C=2,B=1। 2nd=D",hint:"D"},
+{q:"P,Q,R,S गोल मेज। P सामने Q। R, P दाईं। S के दाईं?",opts:["P","Q","R","कोई नहीं"],ans:0,exp:"P-R-Q-S। S के दाईं=P",hint:"P"},
+{q:"7 दोस्त सोम-रवि। A=सोम, G=रवि। F<B। B=3rd। बुधवार?",opts:["B","C","D","F"],ans:0,exp:"A-F-B-C-D-E-G। बुध=B",hint:"B"},
+{q:"5 रंग। पीला<लाल<नीला। हरा>नीला। सफेद=5th। 2nd?",opts:["लाल","नीला","हरा","पीला"],ans:3,exp:"पीला-लाल-नीला-हरा-सफेद। 2nd=लाल... हरा-नीला-लाल-पीला-सफेद? पीला=1st→2nd=लाल",hint:"लाल"},
+{q:"6 व्यक्ति। C=वकील। D=शिक्षक। E=इंजीनियर। B≠इंजीनियर। F≠पत्रकार। F=?",opts:["पत्रकार","व्यापारी","इंजीनियर","वकील"],ans:1,exp:"बचे: B,F→पत्रकार,व्यापारी। F≠पत्रकार→व्यापारी",hint:"व्यापारी"},
+{q:"P,Q,R,S,T,U 6 मंजिल। P=3,Q=6,R=1,U=4,T=2। S=?",opts:["5","4","3","2"],ans:0,exp:"S=5",hint:"5"},
+{q:"5 लोग पंक्ति। T=बाईं से 1st। P, Q दाईं। S, P दाईं। R=सबसे दाईं। दाईं से 2nd?",opts:["P","Q","R","S"],ans:3,exp:"T-Q-P-S-R। दाईं से 2nd=S",hint:"S"},
+{q:"5 रंग अलग। B=नीला। C=हरा/पीला। E=सफेद। A≠लाल। D≠काला। A=?",opts:["हरा","पीला","काला","नीला"],ans:2,exp:"A≠लाल, D≠काला→A=काला",hint:"काला"},
+{q:"6 बक्से। A=bottom, F=top। B>D, E>B, C<E, D>A। 3rd?",opts:["B","C","D","E"],ans:1,exp:"F=6,E=5,B=4,C=3,D=2,A=1। 3rd=C",hint:"C"},
+{q:"P,Q,R,S गोल मेज। P के दाईं Q। S के सामने R। S के दाईं P। R के बाईं?",opts:["P","Q","S","कोई नहीं"],ans:1,exp:"S-P-Q-R। R के बाईं=Q",hint:"Q"},
+{q:"A,B,C,D,E पूर्व। D=1st। E, B बाईं। B, A बाईं। C=5th। 3rd?",opts:["A","B","C","E"],ans:1,exp:"D-E-B-A-C। 3rd=B",hint:"B"},
+{q:"P,Q,R,S,T वृत्त। P सामने R। Q, P दाईं। S, R दाईं। T, Q सामने। T के दाईं?",opts:["P","Q","R","S"],ans:2,exp:"P-Q-T-R-S। T के दाईं=R",hint:"R"},
+{q:"A,B,C,D,E वृत्त। A दाईं B। E, A बाईं। D, B दाईं। C, D दाईं। C के दाईं?",opts:["A","B","D","E"],ans:3,exp:"E-A-B-D-C-E। C के दाईं=E",hint:"E"},
+{q:"6 मित्र सोम-शनि। D=गुरु। D+2=?",opts:["A","B","E","F"],ans:3,exp:"गुरु+2=शनि=F",hint:"F"},
+{q:"A-G सोम-रवि। B=3rd। A=1st, G=7th। शुक्र=?",opts:["C","D","E","F"],ans:3,exp:"A-B-C-D-E-F-G। शुक्र=F",hint:"F"},
+{q:"P,Q,R,S,T,U बेंच। S=left। T<U। P-Q बीच 2। 4th?",opts:["P","Q","U","T"],ans:0,exp:"S-T-U-P-Q-R। 4th=P",hint:"P"},
+{q:"5 रंग। लाल=3rd। नीला=5th। हरा=1st। पीला=2nd। 4th=?",opts:["लाल","नीला","हरा","सफेद"],ans:3,exp:"हरा-पीला-लाल-सफेद-नीला। 4th=सफेद",hint:"सफेद"},
+{q:"A,B,C,D,E,F ऊँचाई। F=सबसे लंबा, A=सबसे छोटा। C>E>B>D। 3rd?",opts:["B","C","D","E"],ans:3,exp:"F>C>E>B>D>A। 3rd=E",hint:"E"},
+{q:"Row: X=8th बाईं, Y=X+5। Y=दाईं से 4th। कुल?",opts:["15","16","17","18"],ans:1,exp:"Y=13th बाईं। 13+4-1=16",hint:"16"},
+{q:"P,Q,R,S,T। R=बुध। R-2=?",opts:["P","Q","R","S"],ans:0,exp:"बुध-2=सोम=P",hint:"P"},
+{q:"A,B,C,D,E,F,G। B=3rd। A=1st। B के बाद 2nd?",opts:["C","D","E","F"],ans:1,exp:"A-B-C-D-E-F-G। B=3rd, 3+2=5th=E",hint:"E"}
+],
+mirror:[
+{q:"'REASONING' दर्पण प्रतिबिंब?",opts:["GNINOSEAR","GNINOSAER","GNINOASER","GNINOSARE"],ans:1,exp:"REASONING उल्टा=GNINOSAER",hint:"GNINOSAER"},
+{q:"घड़ी 3:00। दर्पण में?",opts:["9:00","8:00","10:00","11:00"],ans:0,exp:"12:00-3:00=9:00",hint:"9:00"},
+{q:"'POLICE' दर्पण प्रतिबिंब?",opts:["ECILOQ","ECILOP","ECILOB","ECIROD"],ans:1,exp:"POLICE उल्टा=ECILOP",hint:"ECILOP"},
+{q:"कागज 1 बार मोड़, 1 छेद। खोलने पर?",opts:["1","2","3","4"],ans:1,exp:"1 मोड़=2 छेद",hint:"2"},
+{q:"घड़ी 6:30। दर्पण में?",opts:["5:30","6:30","5:00","4:30"],ans:0,exp:"12:00-6:30=5:30",hint:"5:30"},
+{q:"कागज 2 बार मोड़, 1 छेद। खोलने पर?",opts:["2","3","4","5"],ans:2,exp:"2 मोड़=4 छेद",hint:"4"},
+{q:"घड़ी 9:15। दर्पण में?",opts:["2:45","3:45","3:15","4:45"],ans:0,exp:"12:00-9:15=2:45",hint:"2:45"},
+{q:"'MADHYA' दर्पण प्रतिबिंब?",opts:["AYHDAM","AYDHAM","AYHDM","AYHDMA"],ans:0,exp:"MADHYA उल्टा=AYHDAM",hint:"AYHDAM"},
+{q:"कागज तिरछा मोड़, 1 छेद। खोलने पर?",opts:["1","2","3","4"],ans:1,exp:"तिरछा=2 छेद",hint:"2"},
+{q:"घड़ी 4:45। दर्पण में?",opts:["6:15","7:15","8:15","7:45"],ans:1,exp:"12:00-4:45=7:15",hint:"7:15"},
+{q:"POLICE में सममित अक्षर?",opts:["P","O","L","C"],ans:1,exp:"O सममित है",hint:"O"},
+{q:"कागज 3 बार मोड़, 1 छेद। खोलने पर?",opts:["4","6","8","10"],ans:2,exp:"2³=8 छेद",hint:"8"},
+{q:"घड़ी 11:00। दर्पण में?",opts:["12:00","1:00","11:00","2:00"],ans:1,exp:"12:00-11:00=1:00",hint:"1:00"},
+{q:"'EXAM' दर्पण प्रतिबिंब?",opts:["MAXE","MXAE","MAEX","XMAE"],ans:0,exp:"EXAM उल्टा=MAXE",hint:"MAXE"},
+{q:"घड़ी 8:20। दर्पण में?",opts:["3:40","4:40","2:40","5:40"],ans:0,exp:"12:00-8:20=3:40",hint:"3:40"},
+{q:"M,O,I में सममित अक्षर?",opts:["M,P","M,O","O,I","M,O,I"],ans:3,exp:"M,O,I तीनों सममित",hint:"M,O,I"},
+{q:"कागज 2 बार मोड़, कोने में 1 छेद। खोलने पर?",opts:["2","3","4","5"],ans:2,exp:"कोने=4 छेद",hint:"4"},
+{q:"घड़ी 10:10। दर्पण में?",opts:["1:50","2:50","3:50","4:50"],ans:0,exp:"12:00-10:10=1:50",hint:"1:50"},
+{q:"'BHARAT' दर्पण प्रतिबिंब?",opts:["TARAHB","TARBHB","TARAHB","TARABH"],ans:0,exp:"BHARAT उल्टा=TARAHB",hint:"TARAHB"},
+{q:"घड़ी 7:35। दर्पण में?",opts:["3:25","4:25","5:25","6:25"],ans:1,exp:"12:00-7:35=4:25",hint:"4:25"},
+{q:"वर्गाकार कागज, 1 मोड़, 2 छेद। खोलने पर?",opts:["2","3","4","5"],ans:2,exp:"4 छेद",hint:"4"},
+{q:"'RESULT' दर्पण प्रतिबिंब?",opts:["TLUSEY","TLUSER","TLUSRE","TLUERS"],ans:1,exp:"RESULT उल्टा=TLUSER",hint:"TLUSER"},
+{q:"घड़ी 2:50। दर्पण में?",opts:["8:10","9:10","10:10","7:10"],ans:1,exp:"12:00-2:50=9:10",hint:"9:10"},
+{q:"'INDIA' उर्ध्व दर्पण में?",opts:["INDIA","AINDI","उल्टा","AIDIN"],ans:0,exp:"उर्ध्व दर्पण=अक्षर क्रम वही",hint:"INDIA"},
+{q:"घड़ी 12:00। दर्पण में?",opts:["12:00","6:00","11:00","1:00"],ans:0,exp:"12:00-12:00=12:00",hint:"12:00"}
+],
+math_ops:[
+{q:"+=×, ×=-, -=÷, ÷=+ तो: 8+4×2-1÷3=?",opts:["33","35","37","39"],ans:0,exp:"8×4-2÷1+3=32-2+3=33",hint:"33"},
+{q:"Odd one out: 121,144,169,196,225,250",opts:["196","225","250","169"],ans:2,exp:"250 perfect square नहीं",hint:"250"},
+{q:"5$3=34, 4$2=20, 6$4=?",opts:["48","50","52","54"],ans:2,exp:"5²+3²=34, 6²+4²=52",hint:"52"},
+{q:"Odd one out: 2,3,5,7,9,11,13",opts:["9","11","7","13"],ans:0,exp:"9=3×3, prime नहीं",hint:"9"},
+{q:"+=÷, -=×, ×=+ तो: 16+4-3×5=?",opts:["15","16","17","18"],ans:2,exp:"16÷4×3+5=12+5=17",hint:"17"},
+{q:"Odd one out: 8,27,64,100,125,216",opts:["64","100","125","216"],ans:1,exp:"100 perfect cube नहीं",hint:"100"},
+{q:"REASON में R+E+A+S+O+N योग?",opts:["71","72","73","74"],ans:1,exp:"18+5+1+19+15+14=72",hint:"72"},
+{q:"2@3=7, 4@5=21, 3@6=?",opts:["19","20","21","22"],ans:0,exp:"n×m+1: 3×6+1=19",hint:"19"},
+{q:"Odd one out: 13,17,19,23,27,29",opts:["23","27","29","17"],ans:1,exp:"27=3³, prime नहीं",hint:"27"},
+{q:"5★4=41, 3★2=13, 7★3=?",opts:["56","58","60","62"],ans:1,exp:"5²+4²=41, 7²+3²=58",hint:"58"},
+{q:"Odd one out: 36,49,64,81,100,112",opts:["81","100","112","64"],ans:2,exp:"112 perfect square नहीं",hint:"112"},
+{q:"3©5=34, 4©2=20, 6©3=?",opts:["43","44","45","46"],ans:2,exp:"3²+5²=34, 6²+3²=45",hint:"45"},
+{q:"Odd one out: 1,4,9,16,20,25",opts:["16","20","25","9"],ans:1,exp:"20 perfect square नहीं",hint:"20"},
+{q:"9%6=45, 8%4=48, 7%5=?",opts:["34","35","42","45"],ans:1,exp:"9×5=45, 8×6=48, 7×5=35",hint:"35"},
+{q:"Odd one out: 3,5,7,11,13,15,17",opts:["11","13","15","17"],ans:2,exp:"15=3×5, prime नहीं",hint:"15"},
+{q:"×=+ और +=× तो: 5+3×2=?",opts:["17","18","19","20"],ans:0,exp:"5×3+2=15+2=17",hint:"17"},
+{q:"Odd one out: 6,10,15,21,28,36,43",opts:["36","43","28","21"],ans:1,exp:"त्रिभुज संख्याएं: 43 नहीं",hint:"43"},
+{q:"÷=-, -=+, +=× तो: 10÷2-3+4=?",opts:["18","19","20","21"],ans:2,exp:"10-2+3×4=8+12=20",hint:"20"},
+{q:"5£3=17, 4£6=26, 7£2=?",opts:["14","16","18","20"],ans:1,exp:"5×3+2=17, 4×6+2=26, 7×2+2=16",hint:"16"},
+{q:"Odd one out: 144,169,196,225,256,289,300",opts:["256","289","300","225"],ans:2,exp:"300 perfect square नहीं",hint:"300"},
+{q:"4&7=65, 3&5=34, 6&2=?",opts:["38","40","42","44"],ans:1,exp:"4²+7²=65, 6²+2²=40",hint:"40"},
+{q:"3+4=21, 5+6=55, 7+8=?",opts:["99","105","110","112"],ans:1,exp:"(3+4)×3=21, (5+6)×5=55, (7+8)×7=105",hint:"105"},
+{q:"Odd one out: 17,19,23,29,33,37",opts:["29","33","37","23"],ans:1,exp:"33=3×11, prime नहीं",hint:"33"},
+{q:"NORTH में N+O+R+T+H योग?",opts:["73","74","75","76"],ans:2,exp:"N=14,O=15,R=18,T=20,H=8=75",hint:"75"},
+{q:"6#3=27, 8#4=48, 5#2=?",opts:["10","12","15","20"],ans:2,exp:"6²-9=27, 8²-16=48, 5²-10=15",hint:"15"}
+]
+};
+</script>
+};
+</script>
+<script>
+var cQ=[],cI=0,cor=0,wrg=0,skp=0;
+var tInt=null,tLeft=30,tTot=0,cTopic='all';
+var bmarks=[],answered=false,hintUsed=false;
+
+var tNames={
+  all:'Reasoning — सभी Topics',
+  analogy:'Analogy (सादृश्यता)',
+  series:'Series (श्रृंखला)',
+  coding:'Coding-Decoding',
+  direction:'Direction & Distance',
+  blood:'Blood Relations',
+  ranking:'Ranking & Arrangement',
+  syllogism:'Syllogism (न्याय)',
+  puzzle:'Puzzles & Seating',
+  mirror:'Mirror & Paper Folding',
+  math_ops:'Mathematical Operations'
+};
+
+function startQuiz(t){
+  cTopic=t;
+  answered=false;hintUsed=false;
+  if(t==='all'){
+    cQ=[];
+    Object.keys(DB).forEach(function(k){
+      DB[k].forEach(function(q){cQ.push(q);});
+    });
+  } else {
+    cQ=DB[t]?DB[t].slice():[];
+  }
+  cQ=sfl(cQ);
+  cI=0;cor=0;wrg=0;skp=0;tTot=0;
+  document.getElementById('qo').style.display='flex';
+  document.body.style.overflow='hidden';
+  document.getElementById('qtname').textContent=tNames[t]||'Reasoning Quiz';
+  loadQ();
+}
+
+function sfl(a){
+  var arr=a.slice();
+  for(var i=arr.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;
+  }
+  return arr;
+}
+
+function loadQ(){
+  if(cI>=cQ.length){showResult();return;}
+  answered=false;hintUsed=false;
+  var q=cQ[cI];
+  var pct=cI/cQ.length*100;
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pt').textContent='Question '+(cI+1)+' of '+cQ.length;
+  document.getElementById('qnum').textContent='Q.'+(cI+1);
+  document.getElementById('qtext').textContent=q.q;
+  document.getElementById('sc').textContent=cor;
+  document.getElementById('sw2').textContent=wrg;
+  document.getElementById('sk').textContent=skp;
+  document.getElementById('nav-correct').textContent=cor;
+  document.getElementById('nav-wrong').textContent=wrg;
+
+  var idx=[0,1,2,3];
+  for(var i=3;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;
+  }
+  var labs=['A','B','C','D'];
+  for(var i=0;i<4;i++){
+    var b=document.getElementById('o'+i);
+    b.textContent=labs[i]+') '+q.opts[idx[i]];
+    b.className='opt';
+    b.disabled=false;
+    b.setAttribute('data-idx',idx[i]);
+  }
+  document.getElementById('ebox').style.display='none';
+  document.getElementById('hbox').style.display='none';
+  document.getElementById('nxt').style.display='none';
+  document.getElementById('etext').textContent='';
+  clearTimer();startTimer();
+}
+
+function selAns(bi){
+  if(answered)return;
+  answered=true;clearTimer();
+  var q=cQ[cI];
+  var btn=document.getElementById('o'+bi);
+  var sel=parseInt(btn.getAttribute('data-idx'));
+  for(var i=0;i<4;i++){
+    var b=document.getElementById('o'+i);
+    b.disabled=true;
+    if(parseInt(b.getAttribute('data-idx'))===q.ans){
+      b.classList.add('correct');
+    }
+  }
+  if(sel===q.ans){
+    cor++;playSound('correct');
+  } else {
+    btn.classList.add('wrong');
+    wrg++;playSound('wrong');
+  }
+  document.getElementById('etext').textContent=q.exp;
+  document.getElementById('ebox').style.display='block';
+  document.getElementById('nxt').style.display='block';
+  document.getElementById('sc').textContent=cor;
+  document.getElementById('sw2').textContent=wrg;
+  document.getElementById('nav-correct').textContent=cor;
+  document.getElementById('nav-wrong').textContent=wrg;
+}
+
+function nextQ(){cI++;loadQ();}
+
+function skipQ(){
+  if(answered){nextQ();return;}
+  answered=true;skp++;clearTimer();
+  var q=cQ[cI];
+  for(var i=0;i<4;i++){
+    var b=document.getElementById('o'+i);
+    b.disabled=true;
+    if(parseInt(b.getAttribute('data-idx'))===q.ans){
+      b.classList.add('correct');
+    }
+  }
+  document.getElementById('etext').textContent=q.exp;
+  document.getElementById('ebox').style.display='block';
+  document.getElementById('nxt').style.display='block';
+  document.getElementById('sk').textContent=skp;
+}
+
+function showHint(){
+  if(answered||hintUsed)return;
+  hintUsed=true;
+  var hb=document.getElementById('hbox');
+  hb.textContent='💡 Hint: '+cQ[cI].hint;
+  hb.style.display='block';
+}
+
+function bookmarkQ(){
+  var q=cQ[cI];
+  var exists=false;
+  for(var i=0;i<bmarks.length;i++){
+    if(bmarks[i].q===q.q){exists=true;break;}
+  }
+  if(!exists){
+    bmarks.push(q);
+    showToast('🔖 Bookmark हो गया!');
+  } else {
+    showToast('⚠️ पहले से Bookmark है!');
+  }
+}
+
+function startTimer(){
+  tLeft=30;updateTimer();
+  tInt=setInterval(function(){
+    tLeft--;tTot++;
+    updateTimer();
+    if(tLeft<=0){clearTimer();skipQ();}
+  },1000);
+}
+
+function updateTimer(){
+  document.getElementById('tnum').textContent=tLeft;
+  var box=document.getElementById('tbox');
+  if(tLeft<=10){
+    box.classList.add('danger');
+  } else {
+    box.classList.remove('danger');
+  }
+}
+
+function clearTimer(){
+  if(tInt){clearInterval(tInt);tInt=null;}
+}
+
+function quitQ(){
+  clearTimer();
+  document.getElementById('qo').style.display='none';
+  document.body.style.overflow='';
+}
+
+function showResult(){
+  clearTimer();
+  document.getElementById('qo').style.display='none';
+  var tot=cor+wrg+skp;
+  var pct=tot>0?Math.round(cor/tot*100):0;
+  var emoji='😢',title='फिर से कोशिश!',msg='हार मत मानो! रोज practice करो। 💪';
+  if(pct>=90){emoji='🏆';title='शानदार!';msg='वाह! Reasoning Expert हैं आप! 🌟';}
+  else if(pct>=75){emoji='🥇';title='बहुत अच्छा!';msg='उत्कृष्ट प्रदर्शन! थोड़ी और practice करो। 📚';}
+  else if(pct>=60){emoji='🥈';title='अच्छा प्रयास!';msg='कमजोर topics दोबारा करो। 🎯';}
+  else if(pct>=40){emoji='🥉';title='और मेहनत चाहिए!';msg='रोज Reasoning practice करो। 📖';}
+  document.getElementById('remoji').textContent=emoji;
+  document.getElementById('rtitle').textContent=title;
+  document.getElementById('rscore').textContent=pct+'%';
+  document.getElementById('rrc').textContent=cor;
+  document.getElementById('rrw').textContent=wrg;
+  document.getElementById('rrs').textContent=skp;
+  document.getElementById('rrt').textContent=tTot;
+  document.getElementById('rmsg').textContent=msg;
+  document.getElementById('ro').style.display='flex';
+  document.body.style.overflow='hidden';
+  updateBK();
+}
+
+function retryQ(){
+  document.getElementById('ro').style.display='none';
+  document.body.style.overflow='';
+  startQuiz(cTopic);
+}
+
+function closeR(){
+  document.getElementById('ro').style.display='none';
+  document.body.style.overflow='';
+  document.getElementById('topics').scrollIntoView({behavior:'smooth'});
+}
+
+function updateBK(){
+  var sec=document.getElementById('bk-sec');
+  var list=document.getElementById('bk-list');
+  if(!bmarks.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  list.innerHTML='';
+  bmarks.forEach(function(b,i){
+    var c=document.createElement('div');
+    c.className='bk-card';
+    c.innerHTML='<div class="bq">Q.'+(i+1)+' '+b.q+'</div>'
+      +'<div class="ba">✅ सही उत्तर: '+b.opts[b.ans]+'</div>'
+      +'<div class="be">💡 '+b.exp+'</div>';
+    list.appendChild(c);
+  });
+}
+
+function clearBK(){
+  bmarks=[];
+  document.getElementById('bk-sec').style.display='none';
+  showToast('🗑️ Bookmarks हटा दिए!');
+}
+
+function playSound(type){
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    var o=ctx.createOscillator();
+    var g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    if(type==='correct'){
+      o.frequency.setValueAtTime(523,ctx.currentTime);
+      o.frequency.setValueAtTime(659,ctx.currentTime+0.1);
+      o.frequency.setValueAtTime(784,ctx.currentTime+0.2);
+    } else {
+      o.frequency.setValueAtTime(300,ctx.currentTime);
+      o.frequency.setValueAtTime(200,ctx.currentTime+0.15);
+    }
+    g.gain.setValueAtTime(0.15,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+    o.start(ctx.currentTime);o.stop(ctx.currentTime+0.4);
+  }catch(e){}
+}
+
+function showToast(msg){
+  var old=document.getElementById('toast');
+  if(old)old.remove();
+  var t=document.createElement('div');
+  t.id='toast';
+  t.textContent=msg;
+  t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);'
+    +'background:rgba(26,26,26,0.97);border:1px solid rgba(201,168,76,0.4);'
+    +'color:#f5f0e8;padding:12px 24px;border-radius:8px;font-size:13px;'
+    +'z-index:9999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.5)';
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.remove();},2500);
+}
+
+// Scroll Progress Bar
+var sbar=document.createElement('div');
+sbar.style.cssText='position:fixed;top:0;left:0;height:3px;width:0%;'
+  +'background:linear-gradient(90deg,#A07830,#C9A84C);z-index:9999;'
+  +'transition:width 0.1s;pointer-events:none';
+document.body.appendChild(sbar);
+window.addEventListener('scroll',function(){
+  var s=window.scrollY;
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  sbar.style.width=(h>0?s/h*100:0)+'%';
+});
+
+// Scroll to Top Button
+var topBtn=document.createElement('button');
+topBtn.innerHTML='▲';
+topBtn.style.cssText='position:fixed;bottom:24px;right:24px;width:42px;height:42px;'
+  +'border-radius:50%;background:linear-gradient(135deg,#A07830,#C9A84C);'
+  +'color:#0a0a0a;border:none;font-size:15px;font-weight:700;cursor:pointer;'
+  +'display:none;align-items:center;justify-content:center;'
+  +'box-shadow:0 4px 16px rgba(201,168,76,0.4);z-index:998;'
+  +'touch-action:manipulation;-webkit-tap-highlight-color:transparent';
+document.body.appendChild(topBtn);
+window.addEventListener('scroll',function(){
+  topBtn.style.display=window.scrollY>300?'flex':'none';
+});
+topBtn.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+
+// Welcome Toast
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    showToast('🧠 Reasoning Quiz में आपका स्वागत है!');
+  },800);
+});
+</script>
+</body>
+</html>
